@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🚀 除法大冒险：太空寻宝 | 完美触控+鼠标拖动版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动时选中文本，提升触屏体验 */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #76b6ff 0%, #a1cfff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Comic Sans MS', 'Marker Felt', cursive, system-ui, -apple-system;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 30px;
+            border: 5px solid #ffcc00;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #e74c3c;
+            font-size: 3rem;
+            text-shadow: 2px 2px 0 #fff, 0 0 10px #ffcc00;
+        }
+
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .mode-card {
+            background: linear-gradient(to bottom right, #ff9ff3, #feca57);
+            border-radius: 20px;
+            padding: 30px;
+            width: 280px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 5px solid #ff6b6b;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .mode-card:active {
+            transform: scale(0.97);
+        }
+
+        .mode-card:hover {
+            transform: scale(1.03);
+        }
+
+        .mode-icon { font-size: 4rem; margin-bottom: 10px; }
+
+        /* 游戏通用样式 */
+        .game-screen { display: none; }
+        
+        .question-box {
+            background: #fff9db;
+            border: 3px solid #ffcc00;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            font-size: 2.5rem; 
+            color: #5f27cd;
+            margin-bottom: 20px;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        /* 答案填空区域 */
+        .answer-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px; 
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .answer-slot {
+            width: 100px;  
+            height: 100px; 
+            background: white;
+            border: 3px dashed #5f27cd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem; 
+            color: #2c3e50;
+            transition: background 0.2s, border 0.1s;
+            font-weight: bold;
+            cursor: pointer;  /* 提示可放置 */
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .answer-slot.drag-over {
+            background: #b8e1fc;
+            border: 3px solid #2196f3;
+            transform: scale(1.02);
+        }
+
+        .answer-slot:active {
+            background: #f0f0c0;
+        }
+
+        /* 双人模式布局 */
+        .dual-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .player-zone {
+            background: #dfe6e9;
+            padding: 20px;
+            border-radius: 20px;
+            border: 4px solid #b2bec3;
+            transition: all 0.1s;
+        }
+
+        .p1-zone { border-color: #ff9ff3; background: #fff0f6; }
+        .p2-zone { border-color: #74b9ff; background: #f0f8ff; }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 0 #1e7e34;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e7e34;
+        }
+
+        .btn-back { background: #dc3545; box-shadow: 0 3px 0 #a71d2a; margin-top: 30px; }
+
+        /* 数字键盘 —— 触屏/鼠标全优化 */
+        .number-pad {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            background: #f1f2f6;
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .num-btn {
+            width: 75px;  
+            height: 75px; 
+            background: linear-gradient(to bottom, #ff6b6b, #ee5a52);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 2.5rem; 
+            font-weight: bold;
+            cursor: grab;
+            box-shadow: 0 5px 0 #c0392b;
+            display: flex;       
+            align-items: center; 
+            justify-content: center;
+            transition: 0.05s linear;
+            touch-action: manipulation; /* 优化触摸操作 */
+        }
+
+        /* 主动画和拖动反馈 */
+        .num-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #c0392b;
+            cursor: grabbing;
+        }
+
+        /* 针对触屏长按菜单禁用 */
+        .num-btn, .answer-slot {
+            -webkit-touch-callout: none;
+        }
+
+        /* 平板/PC 上的hover效果 */
+        @media (hover: hover) {
+            .num-btn:hover {
+                background: linear-gradient(to bottom, #ff8a7a, #ff6b6b);
+                transform: scale(1.02);
+            }
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto; 
+            padding: 30px;
+            border: 5px solid #ffcc00;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from {transform: scale(0.5); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+
+        .modal h2 { color: #e74c3c; font-size: 2.5rem; margin-bottom: 20px; }
+        .modal p { font-size: 1.5rem; margin-bottom: 30px; color: #555; }
+
+        @media (max-width: 750px) {
+            .dual-layout {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .num-btn {
+                width: 65px;
+                height: 65px;
+                font-size: 2rem;
+            }
+            .answer-slot {
+                width: 85px;
+                height: 85px;
+                font-size: 2.5rem;
+            }
+            .question-box {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>除法大冒险：太空寻宝</h1>
+            <p>✨ 触摸拖动数字 或 点击数字再点击填空 ✨ (全设备流畅)</p>
+        </header>
+
+        <!-- 1. 菜单界面 -->
+        <div id="menuScreen" class="mode-selection">
+            <div class="mode-card" onclick="startSinglePlayer()">
+                <div class="mode-icon">👨‍🚀</div>
+                <h3>单人闯关</h3>
+                <p>限时1分钟，看谁算得快！</p>
+            </div>
+            <div class="mode-card" onclick="startDualPlayer()">
+                <div class="mode-icon">👾🤖</div>
+                <h3>双人PK</h3>
+                <p>同屏对战，比比谁更厉害！</p>
+            </div>
+        </div>
+
+        <!-- 2. 单人游戏界面 -->
+        <div id="singleScreen" class="game-screen">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap;">
+                <h2>🚀 单人模式</h2>
+                <h3>⏱️ 时间：<span id="singleTimer">60</span>s &nbsp;|&nbsp; 🏆 得分：<span id="singleScore">0</span></h3>
+            </div>
+            
+            <div class="question-box" id="singleQuestion">
+                题目加载中...
+            </div>
+
+            <div class="answer-area">
+                <div>
+                    <div style="text-align:center; font-size:1.2rem; color:#e67e22; margin-bottom:5px;">⭐ 商</div>
+                    <div class="answer-slot" data-mode="single" data-slot-type="quotient" data-player="null" id="singleSlotQuotient"></div>
+                </div>
+                <div>
+                    <div style="text-align:center; font-size:1.2rem; color:#e67e22; margin-bottom:5px;">🌀 余数</div>
+                    <div class="answer-slot" data-mode="single" data-slot-type="remainder" data-player="null" id="singleSlotRemainder"></div>
+                </div>
+            </div>
+
+            <div style="text-align:center;">
+                <button class="btn" onclick="checkSingleAnswer()">✅ 提交答案</button>
+                <button class="btn btn-back" onclick="showMenu()">🔙 返回</button>
+            </div>
+
+            <!-- 数字键盘 -->
+            <div class="number-pad" id="singleNumberPad"></div>
+        </div>
+
+        <!-- 3. 双人游戏界面 -->
+        <div id="dualScreen" class="game-screen">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap;">
+                <h2>⚡ 双人PK</h2>
+                <h3>⏱️ 时间：<span id="dualTimer">60</span>s</h3>
+            </div>
+
+            <div class="dual-layout">
+                <!-- 玩家1 -->
+                <div class="player-zone p1-zone">
+                    <h3>🎮 玩家 1</h3>
+                    <div class="question-box" id="dualQ1">题目...</div>
+                    <div class="answer-area">
+                        <div>
+                            <div style="text-align:center; font-size:1rem; color:#666; margin-bottom:5px;">商</div>
+                            <div class="answer-slot" data-mode="dual" data-slot-type="quotient" data-player="1" id="dualSlot1Q"></div>
+                        </div>
+                        <div>
+                            <div style="text-align:center; font-size:1rem; color:#666; margin-bottom:5px;">余数</div>
+                            <div class="answer-slot" data-mode="dual" data-slot-type="remainder" data-player="1" id="dualSlot1R"></div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="checkDualAnswer(1)">📝 提交</button>
+                </div>
+
+                <!-- 玩家2 -->
+                <div class="player-zone p2-zone">
+                    <h3>🤖 玩家 2</h3>
+                    <div class="question-box" id="dualQ2">题目...</div>
+                    <div class="answer-area">
+                        <div>
+                            <div style="text-align:center; font-size:1rem; color:#666; margin-bottom:5px;">商</div>
+                            <div class="answer-slot" data-mode="dual" data-slot-type="quotient" data-player="2" id="dualSlot2Q"></div>
+                        </div>
+                        <div>
+                            <div style="text-align:center; font-size:1rem; color:#666; margin-bottom:5px;">余数</div>
+                            <div class="answer-slot" data-mode="dual" data-slot-type="remainder" data-player="2" id="dualSlot2R"></div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="checkDualAnswer(2)">📝 提交</button>
+                </div>
+            </div>
+
+            <!-- 共享数字键盘 -->
+            <div class="number-pad" id="dualNumberPad"></div>
+            
+            <div style="text-align:center;">
+                <button class="btn btn-back" onclick="showMenu()">🔙 返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">时间到！</h2>
+            <p id="modalMessage">你的得分是...</p>
+            <button class="btn" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // ======================= 核心修复：拖拽+触控统一交互 =======================
+        // 新增“当前选中的数字”模式：支持点按数字 -> 再点填空格（完美解决触屏拖拽困难）
+        let selectedNumber = null;          // 存储被点击的数字值
+        let activeMode = null;              // 'single' 或 'dual'
+        
+        // 生成数字键盘 (绑定点击+拖拽双模式)
+        function createNumberPad(containerId, mode) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for(let i=0; i<=9; i++){
+                const btn = document.createElement('div');
+                btn.className = 'num-btn';
+                btn.setAttribute('data-num', i);
+                btn.textContent = i;
+                
+                // ----- 触屏/鼠标 拖拽支持 (标准drag & drop + 修复触屏长按) -----
+                btn.draggable = true;
+                // 关键: 设置dragimage透明? 但为了体验，保留原生，同时触屏长按可拖动无需等待几秒，设置setData
+                btn.ondragstart = (e) => {
+                    e.dataTransfer.setData('text/plain', i);
+                    e.dataTransfer.effectAllowed = 'copy';
+                    // 为了让触屏立刻响应，不加延迟，并且阻止冒泡
+                    e.stopPropagation();
+                };
+                // 对于某些触屏设备，确保dragend不干扰
+                btn.ondragend = (e) => {
+                    e.preventDefault();
+                };
+                
+                // ----- 关键修复: 点击选择数字 (解决拖动困难设备，点选后再点填空) -----
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const numVal = i;
+                    selectedNumber = numVal;
+                    activeMode = mode;
+                    // 视觉反馈: 高亮所有数字键盘临时效果，并提示选中
+                    document.querySelectorAll(`#${containerId} .num-btn`).forEach(b => {
+                        b.style.opacity = '0.7';
+                        b.style.transform = 'scale(0.98)';
+                    });
+                    btn.style.opacity = '1';
+                    btn.style.transform = 'scale(1.05)';
+                    btn.style.background = '#f39c12';
+                    // 2秒后恢复样式，但保留选中数字变量
+                    setTimeout(() => {
+                        document.querySelectorAll(`#${containerId} .num-btn`).forEach(b => {
+                            b.style.opacity = '';
+                            b.style.transform = '';
+                            b.style.background = '';
+                        });
+                    }, 400);
+                    // 轻提示（可选振动？不用）
+                });
+                
+                container.appendChild(btn);
+            }
+        }
+        
+        // 统一处理填空区域的拖拽放置 + 点击填充 (混合完美)
+        function setupDropZones() {
+            // 获取所有 .answer-slot
+            const slots = document.querySelectorAll('.answer-slot');
+            slots.forEach(slot => {
+                // 移除原有监听，重新绑定避免重复
+                slot.removeEventListener('dragover', handleDragOver);
+                slot.removeEventListener('dragleave', handleDragLeave);
+                slot.removeEventListener('drop', handleDrop);
+                slot.removeEventListener('click', handleSlotClick);
+                
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('dragleave', handleDragLeave);
+                slot.addEventListener('drop', handleDrop);
+                slot.addEventListener('click', handleSlotClick);
+            });
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            const targetSlot = e.currentTarget;
+            targetSlot.classList.remove('drag-over');
+            let draggedValue = null;
+            // 尝试从 dataTransfer 获取数字
+            const dragData = e.dataTransfer.getData('text/plain');
+            if (dragData && !isNaN(parseInt(dragData))) {
+                draggedValue = parseInt(dragData);
+            }
+            if (draggedValue !== null && !isNaN(draggedValue)) {
+                // 拖拽填充
+                fillSlot(targetSlot, draggedValue);
+            }
+        }
+        
+        // 点击填空填充 (从选中的数字)
+        function handleSlotClick(e) {
+            e.stopPropagation();
+            const slot = e.currentTarget;
+            if (selectedNumber !== null && activeMode !== null) {
+                // 检查模式是否匹配 (避免单人拖拽到双人模式)
+                const slotMode = slot.getAttribute('data-mode');
+                if (slotMode === activeMode) {
+                    fillSlot(slot, selectedNumber);
+                    // 填充后不清空选中，允许继续填入相同数字，但为了体验，不清空也可以，保留selectedNumber便于连续填充相同数字
+                    // 但是用户可能会想改，保留吧，体验更流畅
+                } else {
+                    // 不匹配, 提示但不打断
+                    if(activeMode) console.log('模式不匹配, 请点击对应模式的数字');
+                }
+            } else {
+                // 如果没有选中数字，可以给个淡提示
+                if(selectedNumber === null){
+                    // 可选: 快速震动效果? 忽略
+                }
+            }
+        }
+        
+        // 通用填充函数
+        function fillSlot(slot, value) {
+            const slotId = slot.id;
+            // 根据槽位ID或者自定义属性来确保合法性
+            if (!slotId) return;
+            // 只允许填充数字 0-9 并且商和余数限定范围(余数逻辑交给校验, 界面不拦截)
+            slot.textContent = value;
+            // 添加微动画
+            slot.style.transform = 'scale(0.96)';
+            setTimeout(() => { if(slot) slot.style.transform = ''; }, 100);
+        }
+        
+        // ---------- 游戏数据和逻辑（保持不变，优化题库复用）----------
+        let problems = [];
+        let singleData = { score: 0, currentQ: null, timer: null };
+        let dualData = { 
+            p1: { score: 0, currentQ: null }, 
+            p2: { score: 0, currentQ: null },
+            timer: null 
+        };
+
+        function initProblems() {
+            problems = [];
+            for(let d=2; d<=9; d++){ 
+                for(let q=1; q<=9; q++){ 
+                    for(let r=1; r<d; r++){ 
+                        let dividend = d * q + r;
+                        if(dividend >= 10 && dividend <= 99){
+                            problems.push({ dividend, divisor: d, quotient: q, remainder: r });
+                        }
+                    }
+                }
+            }
+            problems.sort(() => Math.random() - 0.5);
+        }
+        
+        function showMenu() {
+            document.getElementById('menuScreen').style.display = 'flex';
+            document.getElementById('singleScreen').style.display = 'none';
+            document.getElementById('dualScreen').style.display = 'none';
+            if (singleData.timer) clearInterval(singleData.timer);
+            if (dualData.timer) clearInterval(dualData.timer);
+            selectedNumber = null;  // 重置选中数字
+            activeMode = null;
+        }
+        
+        // 单人模式
+        function startSinglePlayer() {
+            initProblems();
+            singleData.score = 0;
+            document.getElementById('singleScore').textContent = 0;
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('singleScreen').style.display = 'block';
+            createNumberPad('singleNumberPad', 'single');
+            // 重置选中
+            selectedNumber = null;
+            activeMode = null;
+            // 重新设置所有放置区域监听 (动态刷新)
+            setupDropZones();
+            
+            let timeLeft = 60;
+            document.getElementById('singleTimer').textContent = timeLeft;
+            if (singleData.timer) clearInterval(singleData.timer);
+            singleData.timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('singleTimer').textContent = timeLeft;
+                if(timeLeft <= 0) {
+                    clearInterval(singleData.timer);
+                    showModal('单人游戏结束', '最终得分：' + singleData.score + ' 分！🎉');
+                }
+            }, 1000);
+            loadSingleQuestion();
+        }
+        
+        function loadSingleQuestion() {
+            if(problems.length === 0) initProblems();
+            if(problems.length === 0) return;
+            singleData.currentQ = problems.pop();
+            const q = singleData.currentQ;
+            document.getElementById('singleQuestion').innerHTML = `${q.dividend} ÷ ${q.divisor} = ? ...... ?`;
+            document.getElementById('singleSlotQuotient').textContent = '';
+            document.getElementById('singleSlotRemainder').textContent = '';
+        }
+        
+        function checkSingleAnswer() {
+            if(!singleData.currentQ) return;
+            const userQ = document.getElementById('singleSlotQuotient').textContent.trim();
+            const userR = document.getElementById('singleSlotRemainder').textContent.trim();
+            if(userQ == "" || userR == "") {
+                alert("请填满商和余数！✨");
+                return;
+            }
+            if(parseInt(userQ) == singleData.currentQ.quotient && parseInt(userR) == singleData.currentQ.remainder) {
+                singleData.score += 10;
+                document.getElementById('singleScore').textContent = singleData.score;
+                if(problems.length === 0) initProblems();
+                loadSingleQuestion();
+            } else {
+                alert('🌙 答错了，再试试看！拖动数字或者先点数字再点填空~');
+            }
+        }
+        
+        // 双人模式
+        function startDualPlayer() {
+            initProblems();
+            dualData.p1.score = 0;
+            dualData.p2.score = 0;
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('dualScreen').style.display = 'block';
+            createNumberPad('dualNumberPad', 'dual');
+            selectedNumber = null;
+            activeMode = null;
+            setupDropZones();
+            
+            loadDualQuestion(1);
+            loadDualQuestion(2);
+            
+            let timeLeft = 60;
+            document.getElementById('dualTimer').textContent = timeLeft;
+            if (dualData.timer) clearInterval(dualData.timer);
+            dualData.timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('dualTimer').textContent = timeLeft;
+                if(timeLeft <= 0) {
+                    clearInterval(dualData.timer);
+                    let msg = '';
+                    if(dualData.p1.score > dualData.p2.score) msg = '🏆 玩家1获胜！';
+                    else if(dualData.p2.score > dualData.p1.score) msg = '🏆 玩家2获胜！';
+                    else msg = '🤝 平局！';
+                    showModal('PK结束', msg + `<br><br>玩家1: ${dualData.p1.score}分<br>玩家2: ${dualData.p2.score}分`);
+                }
+            }, 1000);
+        }
+        
+        function loadDualQuestion(player) {
+            if(problems.length === 0) initProblems();
+            if(problems.length === 0) return;
+            const q = problems.pop();
+            dualData[player === 1 ? 'p1' : 'p2'].currentQ = q;
+            document.getElementById(`dualQ${player}`).innerHTML = `${q.dividend} ÷ ${q.divisor} = ? 余 ?`;
+            document.getElementById(`dualSlot${player}Q`).textContent = '';
+            document.getElementById(`dualSlot${player}R`).textContent = '';
+        }
+        
+        function checkDualAnswer(player) {
+            const currentQ = dualData[player === 1 ? 'p1' : 'p2'].currentQ;
+            if(!currentQ) return;
+            const userQ = document.getElementById(`dualSlot${player}Q`).textContent.trim();
+            const userR = document.getElementById(`dualSlot${player}R`).textContent.trim();
+            if(userQ === "" || userR === "") {
+                alert(`玩家${player} 请填写完整再提交！`);
+                return;
+            }
+            if(parseInt(userQ) == currentQ.quotient && parseInt(userR) == currentQ.remainder) {
+                dualData[player === 1 ? 'p1' : 'p2'].score += 10;
+                loadDualQuestion(player);
+            } else {
+                alert(`玩家${player} 答错了！再算一遍吧~`);
+            }
+        }
+        
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').innerHTML = message;
+            document.getElementById('gameOverModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('gameOverModal').style.display = 'none';
+            showMenu();
+        }
+        
+        // 初始化页面时绑定所有槽位和全局重置
+        window.addEventListener('load', () => {
+            setupDropZones();
+            // 额外确保返回时清除高亮
+            showMenu();
+        });
+        
+        // 重写部分可能会多次调用setupDropZones，但无妨
+        // 兼容动态添加元素后的监听
+        const observer = new MutationObserver(() => {
+            setupDropZones();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    </script>
+</body>
+</html>
